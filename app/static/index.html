@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Panel de administracion de dispositivos IoT">
+  <title>IoT Device Manager</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Saltar al contenido</a>
+
+  <header class="app-header">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="IoT Device Manager, inicio">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" role="img">
+            <path d="M16 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM7 18a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm18 0a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/>
+            <path d="M14.2 10.8 8.8 18M17.8 10.8l5.4 7.2M10 21h12" fill="none" stroke="currentColor" stroke-width="2"/>
+          </svg>
+        </span>
+        <span>
+          <strong>IoT Device Manager</strong>
+          <small>Centro de operaciones</small>
+        </span>
+      </a>
+
+      <div class="header-actions">
+        <div class="connection-status" aria-label="Estado de las conexiones">
+          <span class="status-indicator" id="api-status" data-state="checking" role="status" aria-live="polite" aria-atomic="true" aria-label="API: comprobando conexion">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>API</span>
+          </span>
+          <span class="status-indicator" id="ws-status" data-state="checking" role="status" aria-live="polite" aria-atomic="true" aria-label="WebSocket: conectando">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>WebSocket</span>
+          </span>
+        </div>
+        <button class="icon-button" id="theme-toggle" type="button" aria-label="Cambiar tema" title="Cambiar tema">
+          <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg>
+          <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.1A8.5 8.5 0 0 1 8.9 3.5a8.5 8.5 0 1 0 11.6 11.6Z"/></svg>
+        </button>
+        <a class="button button-secondary docs-button" href="/docs" target="_blank" rel="noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h7v7M10 14 21 3M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/></svg>
+          Swagger
+        </a>
+        <button class="button button-primary" id="new-device-button" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          Nuevo dispositivo
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="page-shell">
+    <section class="page-intro" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow">Vista general</p>
+        <h1 id="page-title">Panel de dispositivos</h1>
+        <p>Supervisa el inventario, el estado operativo y la actividad de tu red IoT.</p>
+      </div>
+      <p class="last-updated" id="last-updated" aria-live="polite">Esperando datos...</p>
+    </section>
+
+    <section class="stats-grid" aria-label="Resumen de dispositivos">
+      <article class="stat-card stat-total">
+        <div class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>
+        <div><span>Total</span><strong id="stat-total">--</strong><small>dispositivos registrados</small></div>
+      </article>
+      <article class="stat-card stat-active">
+        <div class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></div>
+        <div><span>Activos</span><strong id="stat-active">--</strong><small>funcionando con normalidad</small></div>
+      </article>
+      <article class="stat-card stat-inactive">
+        <div class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 12h8M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z"/></svg></div>
+        <div><span>Inactivos</span><strong id="stat-inactive">--</strong><small>sin actividad reportada</small></div>
+      </article>
+      <article class="stat-card stat-maintenance">
+        <div class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5-5L12 3.6 9.6 6 7.3 3.7a4 4 0 0 0 5 5L5 16a2.1 2.1 0 1 0 3 3l7.3-7.3a4 4 0 0 0 5-5L18 9l-2.4-2.4L18 4.3a4 4 0 0 0-3.3 2Z"/></svg></div>
+        <div><span>Mantenimiento</span><strong id="stat-maintenance">--</strong><small>requieren intervencion</small></div>
+      </article>
+    </section>
+
+    <section class="devices-panel" aria-labelledby="inventory-title">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">Inventario</p>
+          <h2 id="inventory-title">Dispositivos</h2>
+        </div>
+        <button class="button button-ghost" id="reload-button" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>
+          Recargar
+        </button>
+      </div>
+
+      <form class="filters" id="filters-form">
+        <label>
+          <span>Estado</span>
+          <select id="status-filter" name="status">
+            <option value="">Todos los estados</option>
+            <option value="active">Activo</option>
+            <option value="inactive">Inactivo</option>
+            <option value="maintenance">Mantenimiento</option>
+          </select>
+        </label>
+        <label>
+          <span>Tipo</span>
+          <span class="input-with-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+            <input id="type-filter" name="type" type="search" maxlength="80" placeholder="Ej. sensor, gateway">
+          </span>
+        </label>
+        <button class="text-button" id="clear-filters" type="button">Limpiar</button>
+      </form>
+
+      <div class="error-banner" id="error-banner" role="alert" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.6 2.4 17.3A2 2 0 0 0 4.1 20h15.8a2 2 0 0 0 1.7-2.7L13.7 3.6a2 2 0 0 0-3.4 0Z"/></svg>
+        <span id="error-message"></span>
+        <button id="dismiss-error" type="button" aria-label="Cerrar error">&times;</button>
+      </div>
+
+      <div class="table-wrap" id="table-wrap" aria-busy="true">
+        <div class="loading-state" id="loading-state" role="status">
+          <span class="spinner" aria-hidden="true"></span>
+          <span>Cargando dispositivos...</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Dispositivo</th>
+              <th scope="col">Tipo</th>
+              <th scope="col">Ubicacion</th>
+              <th scope="col">Estado</th>
+              <th scope="col">Actualizacion</th>
+              <th scope="col"><span class="sr-only">Acciones</span></th>
+            </tr>
+          </thead>
+          <tbody id="devices-body"></tbody>
+        </table>
+        <div class="empty-state" id="empty-state" hidden>
+          <span class="empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16M7 4h10l3 3v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7l3-3ZM9 12h6"/></svg></span>
+          <h3 id="empty-title">No hay dispositivos</h3>
+          <p id="empty-message">Crea el primer dispositivo para comenzar a supervisar tu red.</p>
+          <button class="button button-primary" id="empty-create-button" type="button">Crear dispositivo</button>
+        </div>
+      </div>
+
+      <footer class="pagination" aria-label="Paginacion de dispositivos">
+        <label>
+          Mostrar
+          <select id="limit-select" aria-label="Dispositivos por pagina">
+            <option value="10">10</option>
+            <option value="20" selected>20</option>
+            <option value="50">50</option>
+            <option value="100">100</option>
+          </select>
+          por pagina
+        </label>
+        <span id="page-range" aria-live="polite">0 dispositivos</span>
+        <div class="pagination-buttons">
+          <button class="icon-button" id="previous-page" type="button" aria-label="Pagina anterior" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <button class="icon-button" id="next-page" type="button" aria-label="Pagina siguiente" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+      </footer>
+    </section>
+  </main>
+
+  <dialog class="device-dialog" id="device-dialog" aria-labelledby="dialog-title">
+    <form id="device-form" novalidate>
+      <header class="dialog-header">
+        <div>
+          <p class="eyebrow" id="dialog-eyebrow">Inventario IoT</p>
+          <h2 id="dialog-title">Nuevo dispositivo</h2>
+        </div>
+        <button class="icon-button dialog-close" type="button" data-close-dialog aria-label="Cerrar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </header>
+      <div class="dialog-body">
+        <p class="dialog-description" id="dialog-description">Registra un nuevo equipo en el inventario.</p>
+        <div class="dialog-error" id="dialog-error" role="alert" hidden></div>
+        <div class="form-grid">
+          <label class="field-full">
+            <span>Nombre <b aria-hidden="true">*</b></span>
+            <input id="device-name" name="name" type="text" minlength="1" maxlength="120" autocomplete="off" required placeholder="Ej. sensor-temperatura-01">
+          </label>
+          <label>
+            <span>Tipo <b aria-hidden="true">*</b></span>
+            <input id="device-type" name="type" type="text" minlength="1" maxlength="80" autocomplete="off" required placeholder="Ej. sensor">
+          </label>
+          <label>
+            <span>Estado <b aria-hidden="true">*</b></span>
+            <select id="device-status" name="status" required>
+              <option value="active">Activo</option>
+              <option value="inactive">Inactivo</option>
+              <option value="maintenance">Mantenimiento</option>
+            </select>
+          </label>
+          <label class="field-full">
+            <span>Ubicacion <b aria-hidden="true">*</b></span>
+            <input id="device-location" name="location" type="text" minlength="1" maxlength="200" autocomplete="off" required placeholder="Ej. Planta 1, zona norte">
+          </label>
+          <label class="field-full">
+            <span>Metadata <small>JSON opcional</small></span>
+            <textarea id="device-metadata" name="metadata" rows="6" spellcheck="false" aria-describedby="metadata-help metadata-error" placeholder='{"firmware": "1.2.0"}'>{}</textarea>
+            <small id="metadata-help">Introduce un objeto JSON valido o <code>null</code>.</small>
+            <span class="field-error" id="metadata-error" role="alert"></span>
+          </label>
+        </div>
+      </div>
+      <footer class="dialog-footer">
+        <button class="button button-secondary" type="button" data-close-dialog>Cancelar</button>
+        <button class="button button-primary" id="save-device-button" type="submit">
+          <span class="button-label">Crear dispositivo</span>
+          <span class="button-spinner" aria-hidden="true"></span>
+        </button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog class="confirm-dialog" id="delete-dialog" aria-labelledby="delete-title">
+    <div class="confirm-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 15H6L5 6M10 11v5M14 11v5"/></svg></div>
+    <h2 id="delete-title">Eliminar dispositivo</h2>
+    <p>Esta accion eliminara <strong id="delete-device-name"></strong> de forma permanente.</p>
+    <div class="dialog-footer">
+      <button class="button button-secondary" id="cancel-delete" type="button">Cancelar</button>
+      <button class="button button-danger" id="confirm-delete" type="button">
+        <span class="button-label">Eliminar</span>
+        <span class="button-spinner" aria-hidden="true"></span>
+      </button>
+    </div>
+  </dialog>
+
+  <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="false"></div>
+</body>
+</html>
