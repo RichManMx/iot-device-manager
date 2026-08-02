@@ -1,6 +1,5 @@
 # IoT Device Manager
 
-[![CI](https://github.com/RichManMx/iot-device-manager/actions/workflows/ci.yml/badge.svg)](https://github.com/RichManMx/iot-device-manager/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-async-009688?logo=fastapi&logoColor=white)
 ![MongoDB](https://img.shields.io/badge/MongoDB-6.0-47A248?logo=mongodb&logoColor=white)
@@ -222,7 +221,7 @@ La prueba abre dos clientes WebSocket simultáneos y confirma que ambos reciben 
 
 ## Calidad y CI
 
-GitHub Actions ejecuta en cada push y pull request:
+El workflow de GitHub Actions incluido está preparado para ejecutar en cada push y pull request:
 
 1. Instalación reproducible de dependencias.
 2. Compilación de módulos Python.
